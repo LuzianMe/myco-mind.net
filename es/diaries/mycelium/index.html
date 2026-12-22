@@ -89,7 +89,7 @@ function initGL(cv,st,urls,F){
  gl.attachShader(pr,sh(gl.VERTEX_SHADER,'#version 300 es\nin vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'));
  gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,`#version 300 es
 precision highp float;
-uniform sampler2D b,m,f;uniform vec2 R,T,WH,DV;uniform float PD,BG,Q;uniform vec3 K;uniform vec4 X;uniform float S,t,D;out vec4 o;
+uniform sampler2D b,m,f;uniform vec2 R,T,WH,DV;uniform float PD,BG,Q,FW,FF,FP;uniform vec3 K;uniform vec4 X;uniform float S,t,D;out vec4 o;
 vec2 flow(vec2 p,float k){
  float a=sin(p.y*.11+t*1.3+sin(p.x*.07+t*.6)*2.2)+.6*sin(p.y*.27-t*1.9+p.x*.05);
  float c=sin(p.x*.12-t*1.1+sin(p.y*.06-t*.5)*2.2)+.6*sin(p.x*.23+t*1.7-p.y*.04);
@@ -97,7 +97,7 @@ vec2 flow(vec2 p,float k){
 float web(vec2 p,float tt){
  float v=sin(p.x*.021+p.y*.012+tt*.55)+sin(p.y*.027-p.x*.009-tt*.45)+sin((p.x+p.y)*.015+tt*.35)+sin((p.x-p.y)*.033-tt*.6);
  float r=1.-abs(sin(v*1.15));return r*r*r*r;}
-vec4 pl(sampler2D s,vec2 p,float fk,float bias){vec2 q=(p+((Q>1.5&&fk>.5)?vec2(0.):flow(p,fk))+PD)/(WH+2.*PD);float i=step(0.,q.x)*step(q.x,1.)*step(0.,q.y)*step(q.y,1.);
+vec4 pl(sampler2D s,vec2 p,float fk,float bias){vec2 q=(p+((FF<.5||(Q>1.5&&fk>.5))?vec2(0.):flow(p,fk))+PD)/(WH+2.*PD);float i=step(0.,q.x)*step(q.x,1.)*step(0.,q.y)*step(q.y,1.);
  vec2 hs=(WH+2.*PD)*.5,pc=abs((q-.5)*(WH+2.*PD));float el=(1.-length(pc/(hs*1.0)))*min(hs.x,hs.y)*1.0;float e=min(el,min(hs.x-pc.x,hs.y-pc.y));float nz=.5+.25*sin(p.x*.013+p.y*.007)+.25*sin(p.y*.02-p.x*.011+sin(p.x*.004)*2.);
  float fade=BG>.5?1.:smoothstep(0.,PD*(.45+.8*nz),e);return texture(s,clamp(q,0.,1.),bias)*i*fade;}
 float hsh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
@@ -112,11 +112,11 @@ void main(){
  vec2 css=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y)/D;
  vec2 w=(css-T)/S;
  float dof=X.w*smoothstep(.55,1.15,length(css-X.xy)/X.z);
- vec4 Bk=pl(b,w+K.x*DV,1.15,.7+2.2*dof+.6*X.w),Md=pl(m,w+K.y*DV+17.,.8,2.2*dof),Fr=pl(f,w+K.z*DV+40.,.45,2.2*dof);
+ vec4 Bk=pl(b,w+K.x*DV,1.15,.7+2.2*dof+.6*X.w),Md=FP>1.5?pl(m,w+K.y*DV+17.,.8,2.2*dof):vec4(0.),Fr=FP>2.5?pl(f,w+K.z*DV+40.,.45,2.2*dof):vec4(0.);
  vec3 c=vec3(.028,.042,.034)*(1.-Bk.a)+Bk.rgb;
  c=c*(1.-Md.a)+Md.rgb;c=c*(1.-Fr.a)+Fr.rgb;
  float beat=.55+.45*sin(t*.9+sin(w.x*.004)*3.+w.y*.003);
- float wv=web(w,t)*beat;
+ float wv=FW>.5?web(w,t)*beat:0.;
  float lum=max(c.r,max(c.g,c.b));
  c+=c*vec3(1.1,1.7,1.0)*wv*1.35*smoothstep(.05,.55,lum);
  c+=Bk.rgb*vec3(.5,.9,.6)*pow(.5+.5*sin(t*.7-(w.x*.6+w.y*.8)*.006),3.)*.35;
@@ -135,19 +135,32 @@ void main(){
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE)}
  let T0=[0,0],S0=1,time=0,last=0,ok=false,slow=0,frames=0;
- let RS=1,QL=0;const TIERS=[[1,0],[.85,0],[.75,1],[.65,1],[.55,2],[.5,2]];let tier=0;function size(){const d=Math.min(devicePixelRatio||1,S.bg?1:1.5)*(S.bg?RS:1),w=Math.round(innerWidth*d),h=Math.round(innerHeight*d);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;gl.viewport(0,0,w,h)}return d}
- let lastDraw=0,prevD=0,ema=33,nd=0;function draw(){const now=performance.now();if(S.bg&&prevD){ema=ema*.9+Math.min(now-prevD,100)*.1;if(++nd>20&&ema>44&&tier<TIERS.length-1){tier++;RS=TIERS[tier][0];QL=TIERS[tier][1];nd=0;ema=33}}prevD=now;lastDraw=now;const d=size();
-  gl.uniform1i(U('b'),0);gl.uniform1i(U('m'),1);gl.uniform1i(U('f'),2);gl.uniform2f(U('DV'),DV[0],DV[1]);gl.uniform3f(U('K'),DEPTH.back,DEPTH.mid,DEPTH.front);gl.uniform4f(U('X'),FXV[0],FXV[1],FXV[2],FXV[3]);gl.uniform2f(U('R'),cv.width,cv.height);gl.uniform2f(U('T'),T0[0],T0[1]);gl.uniform2f(U('WH'),F.W,F.H);gl.uniform1f(U('PD'),F.pad||0);gl.uniform1f(U('BG'),S.bg?1:0);gl.uniform1f(U('Q'),QL);
+ let RS=1,QL=0,FWv=1,FFv=1,FPv=3,benching=false;const TIERS=[[1,0],[.85,0],[.75,1],[.65,1],[.55,2],[.5,2]];let tier=0;function size(){const d=Math.min(devicePixelRatio||1,S.bg?1:1.5)*(S.bg?RS:1),w=Math.round(innerWidth*d),h=Math.round(innerHeight*d);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;gl.viewport(0,0,w,h)}return d}
+ let lastDraw=0,prevD=0,ema=33,nd=0;function draw(){const now=performance.now();if(S.bg&&prevD&&!benching){ema=ema*.9+Math.min(now-prevD,100)*.1;if(++nd>20&&ema>44&&tier<TIERS.length-1){tier++;RS=TIERS[tier][0];QL=TIERS[tier][1];nd=0;ema=33}}prevD=now;lastDraw=now;const d=size();
+  gl.uniform1i(U('b'),0);gl.uniform1i(U('m'),1);gl.uniform1i(U('f'),2);gl.uniform2f(U('DV'),DV[0],DV[1]);gl.uniform3f(U('K'),DEPTH.back,DEPTH.mid,DEPTH.front);gl.uniform4f(U('X'),FXV[0],FXV[1],FXV[2],FXV[3]);gl.uniform2f(U('R'),cv.width,cv.height);gl.uniform2f(U('T'),T0[0],T0[1]);gl.uniform2f(U('WH'),F.W,F.H);gl.uniform1f(U('PD'),F.pad||0);gl.uniform1f(U('BG'),S.bg?1:0);gl.uniform1f(U('Q'),QL);gl.uniform1f(U('FW'),FWv);gl.uniform1f(U('FF'),FFv);gl.uniform1f(U('FP'),FPv);
   gl.uniform1f(U('S'),S0);gl.uniform1f(U('t'),time);gl.uniform1f(U('D'),d);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
  function go(){try{tex(imgs[0],0);tex(imgs[1],1);tex(imgs[2],2);draw()}catch(e){console.log('GLERR2',e);return}
   ok=true;st.classList.add('gl');document.body.classList.add('gl');
   GL={set(t,s){T0=t;S0=s;if(ok&&!S.bg)draw()},draw};
   addEventListener('resize',()=>{if(ok)draw()});
-  camAt(window.__w||0);requestAnimationFrame(loop)}
+  camAt(window.__w||0);requestAnimationFrame(loop);if(q.has('perf')&&S.bg)setTimeout(bench,2500)}
+ async function bench(){benching=true;const px=new Uint8Array(4),med=a=>{a=[...a].sort((x,y)=>x-y);return a[a.length>>1]},tick=()=>new Promise(r=>setTimeout(r,0));
+  const out=document.createElement('pre');out.style.cssText='position:fixed;left:8px;top:8px;z-index:99;margin:0;padding:10px 12px;background:rgba(0,0,0,.82);color:#cfe;font:13px/1.35 monospace;border:1px solid #3a6;border-radius:6px;max-width:96vw;white-space:pre-wrap;pointer-events:none';document.body.appendChild(out);
+  const say=t=>{out.textContent=t};const dbg=gl.getExtension('WEBGL_debug_renderer_info'),gpu=dbg?gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL):'(hidden)';
+  say('Measuring the empty page speed...');const gaps=[];let pr=performance.now();await new Promise(r=>{let k=0;(function f(n){gaps.push(n-pr);pr=n;if(++k<60)requestAnimationFrame(f);else r()})(performance.now())});
+  const hz=Math.round(1000/med(gaps.slice(5)));
+  const C=[['full (as the page starts)',1,0,1,1,3],['no light particles',1,1,1,1,3],['no web of light',1,0,0,1,3],['no wobble of the strands',1,0,1,0,3],['only 2 of 3 picture layers',1,0,1,1,2],['only 1 picture layer',1,0,1,1,1],['full, 3/4 resolution',.75,0,1,1,3],['full, half resolution',.5,0,1,1,3],['floor: 1 layer, nothing animated, half res',.5,2,0,0,1]],R=[];
+  for(const c of C){say('Measuring: '+c[0]+' ...');RS=c[1];QL=c[2];FWv=c[3];FFv=c[4];FPv=c[5];size();for(let i=0;i<4;i++){draw();gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px)}await tick();
+   const ms=[];for(let i=0;i<36;i++){const a=performance.now();draw();gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);ms.push(performance.now()-a);if(i%6===5)await tick()}R.push([c[0],med(ms),Math.max(...ms)])}
+  RS=1;QL=0;FWv=1;FFv=1;FPv=3;tier=0;nd=0;ema=33;size();benching=false;
+  const base=R[0][1],f=v=>(v<10?v.toFixed(1):Math.round(v)).toString().padStart(5);
+  let t='SPEED TEST of the background (photo or screenshot this)\nscreen '+innerWidth+'x'+innerHeight+' @'+(devicePixelRatio||1)+'x   canvas '+cv.width+'x'+cv.height+'\nGPU: '+gpu+'\nempty page refresh: ~'+hz+' per second   cores: '+(navigator.hardwareConcurrency||'?')+'\n\n ms per frame (median, worst)   [saves vs full]\n';
+  for(const r of R)t+=f(r[1])+' ms'+f(r[2]).replace(/^/,' (')+')   '+r[0]+(r===R[0]?'':'   ['+(base-r[1]>=0?'-':'+')+Math.abs(Math.round((base-r[1])/base*100))+'%]')+'\n';
+  t+='\nA frame must take under ~30 ms to hold 30 per second; under 16 for 60.';say(t);console.log(t)}
  const running=()=>!document.body.classList.contains('paused');
  function loop(n){requestAnimationFrame(loop);if(!ok)return;
   const dt=Math.min(n-last,100);last=n;
-  if(running()){time+=dt/1000;if(performance.now()-lastDraw>(S.bg?31:28))draw();
+  if(running()&&!benching){time+=dt/1000;if(performance.now()-lastDraw>(S.bg?31:28))draw();
    if(!force&&!S.bg&&++frames>20&&frames<=140){slow+=dt>45?1:0;if(frames===140&&slow>70){ok=false;st.classList.remove('gl');document.body.classList.remove('gl')}}}}
 }
 function initBg(lc){ // the map as a living background: slow drift, no labels, no interaction
