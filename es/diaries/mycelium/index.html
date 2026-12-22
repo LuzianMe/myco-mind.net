@@ -89,7 +89,7 @@ function initGL(cv,st,urls,F){
  gl.attachShader(pr,sh(gl.VERTEX_SHADER,'#version 300 es\nin vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'));
  gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,`#version 300 es
 precision highp float;
-uniform sampler2D b,m,f;uniform vec2 R,T,WH,DV;uniform float PD;uniform vec3 K;uniform vec4 X;uniform float S,t,D;out vec4 o;
+uniform sampler2D b,m,f;uniform vec2 R,T,WH,DV;uniform float PD,BG;uniform vec3 K;uniform vec4 X;uniform float S,t,D;out vec4 o;
 vec2 flow(vec2 p,float k){
  float a=sin(p.y*.11+t*1.3+sin(p.x*.07+t*.6)*2.2)+.6*sin(p.y*.27-t*1.9+p.x*.05);
  float c=sin(p.x*.12-t*1.1+sin(p.y*.06-t*.5)*2.2)+.6*sin(p.x*.23+t*1.7-p.y*.04);
@@ -99,7 +99,7 @@ float web(vec2 p,float tt){
  float r=1.-abs(sin(v*1.15));return r*r*r*r;}
 vec4 pl(sampler2D s,vec2 p,float fk,float bias){vec2 q=(p+flow(p,fk)+PD)/(WH+2.*PD);float i=step(0.,q.x)*step(q.x,1.)*step(0.,q.y)*step(q.y,1.);
  vec2 hs=(WH+2.*PD)*.5,pc=abs((q-.5)*(WH+2.*PD));float el=(1.-length(pc/(hs*1.0)))*min(hs.x,hs.y)*1.0;float e=min(el,min(hs.x-pc.x,hs.y-pc.y));float nz=.5+.25*sin(p.x*.013+p.y*.007)+.25*sin(p.y*.02-p.x*.011+sin(p.x*.004)*2.);
- float fade=smoothstep(0.,PD*(.45+.8*nz),e);return texture(s,clamp(q,0.,1.),bias)*i*fade;}
+ float fade=BG>.5?1.:smoothstep(0.,PD*(.45+.8*nz),e);return texture(s,clamp(q,0.,1.),bias)*i*fade;}
 float hsh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float parts(vec2 css,float k,float cell,float rad,float seed){
  vec2 g=css+k*DV*S+vec2(sin(t*.17+seed)*25.,t*(8.+k*20.)+seed*50.);vec2 cid=floor(g/cell);float a=0.;
@@ -135,26 +135,27 @@ void main(){
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE)}
  let T0=[0,0],S0=1,time=0,last=0,ok=false,slow=0,frames=0;
- function size(){const d=Math.min(devicePixelRatio||1,S.bg?1:1.5);cv.width=Math.round(innerWidth*d);cv.height=Math.round(innerHeight*d);gl.viewport(0,0,cv.width,cv.height);return d}
- let lastDraw=0;function draw(){lastDraw=performance.now();const d=size();
-  gl.uniform1i(U('b'),0);gl.uniform1i(U('m'),1);gl.uniform1i(U('f'),2);gl.uniform2f(U('DV'),DV[0],DV[1]);gl.uniform3f(U('K'),DEPTH.back,DEPTH.mid,DEPTH.front);gl.uniform4f(U('X'),FXV[0],FXV[1],FXV[2],FXV[3]);gl.uniform2f(U('R'),cv.width,cv.height);gl.uniform2f(U('T'),T0[0],T0[1]);gl.uniform2f(U('WH'),F.W,F.H);gl.uniform1f(U('PD'),F.pad||0);
+ let RS=1;function size(){const d=Math.min(devicePixelRatio||1,S.bg?1:1.5)*(S.bg?RS:1),w=Math.round(innerWidth*d),h=Math.round(innerHeight*d);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;gl.viewport(0,0,w,h)}return d}
+ let lastDraw=0,prevD=0,ema=33,nd=0;function draw(){const now=performance.now();if(S.bg&&prevD){ema=ema*.9+Math.min(now-prevD,100)*.1;if(++nd>20&&ema>46&&RS>.5){RS=Math.max(.5,RS*.85);nd=0;ema=33}}prevD=now;lastDraw=now;const d=size();
+  gl.uniform1i(U('b'),0);gl.uniform1i(U('m'),1);gl.uniform1i(U('f'),2);gl.uniform2f(U('DV'),DV[0],DV[1]);gl.uniform3f(U('K'),DEPTH.back,DEPTH.mid,DEPTH.front);gl.uniform4f(U('X'),FXV[0],FXV[1],FXV[2],FXV[3]);gl.uniform2f(U('R'),cv.width,cv.height);gl.uniform2f(U('T'),T0[0],T0[1]);gl.uniform2f(U('WH'),F.W,F.H);gl.uniform1f(U('PD'),F.pad||0);gl.uniform1f(U('BG'),S.bg?1:0);
   gl.uniform1f(U('S'),S0);gl.uniform1f(U('t'),time);gl.uniform1f(U('D'),d);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
  function go(){try{tex(imgs[0],0);tex(imgs[1],1);tex(imgs[2],2);draw()}catch(e){console.log('GLERR2',e);return}
   ok=true;st.classList.add('gl');document.body.classList.add('gl');
-  GL={set(t,s){T0=t;S0=s;if(ok)draw()},draw};
+  GL={set(t,s){T0=t;S0=s;if(ok&&!S.bg)draw()},draw};
   addEventListener('resize',()=>{if(ok)draw()});
   camAt(window.__w||0);requestAnimationFrame(loop)}
  const running=()=>!document.body.classList.contains('paused');
  function loop(n){requestAnimationFrame(loop);if(!ok)return;
   const dt=Math.min(n-last,100);last=n;
-  if(running()){time+=dt/1000;if(performance.now()-lastDraw>28)draw();
+  if(running()){time+=dt/1000;if(performance.now()-lastDraw>(S.bg?31:28))draw();
    if(!force&&++frames>20&&frames<=140){slow+=dt>45?1:0;if(frames===140&&slow>70){ok=false;st.classList.remove('gl');document.body.classList.remove('gl')}}}}
 }
 function initBg(lc){ // the map as a living background: slow drift, no labels, no interaction
  window.FREE={x:F.W/2,y:F.H/2,z:1.3};lc.style.display='none';
  if(matchMedia('(prefers-reduced-motion:reduce)').matches){camAt(0);return}
  const t0=performance.now();(function loop(n){requestAnimationFrame(loop);const t=(n-t0)/1000;
-  FREE.x=F.W/2+Math.sin(t*.045)*F.W*.2;FREE.y=F.H/2+Math.cos(t*.033)*F.H*.16;FREE.z=1.3+.18*Math.sin(t*.027);camAt(0)})(t0);
+  FREE.z=1.3+.18*Math.sin(t*.027);const PDg=F.pad||0,sc=Math.max(innerWidth/(F.W+PDg),innerHeight/(F.H+PDg))*FREE.z,cl=(v,c,e,h)=>{const r=Math.max(0,e-h);return c+Math.max(-r,Math.min(r,v-c))};
+  FREE.x=cl(F.W/2+Math.sin(t*.045)*F.W*.2,F.W/2,(F.W+PDg)/2,innerWidth/(2*sc));FREE.y=cl(F.H/2+Math.cos(t*.033)*F.H*.16,F.H/2,(F.H+PDg)/2,innerHeight/(2*sc));camAt(0)})(t0);
 }
 function initFree(st,labs){
  window.FREE={x:F.W/2,y:F.H/2,z:1.05};st.style.touchAction='none';
@@ -183,7 +184,7 @@ function initFree(st,labs){
  cap.textContent=S.hint[ES?1:0];
 }
 function camAt(w){
- if(!cam)return;vw=innerWidth;vh=S.free?innerHeight:innerHeight*0.8;const s0=Math.min(vw/F.W,vh/F.H),K=S.cam,ease=t=>t*t*(3-2*t);
+ if(!cam)return;vw=innerWidth;vh=S.free?innerHeight:innerHeight*0.8;const s0=S.bg?Math.max(vw/(F.W+(F.pad||0)),vh/(F.H+(F.pad||0))):Math.min(vw/F.W,vh/F.H),K=S.cam,ease=t=>t*t*(3-2*t);
  let act=0,st=[F[K[0][1]][0],F[K[0][1]][1],Math.log(K[0][2])];
  for(let i=1;i<K.length;i++){const dr=K[i][3]||2.6,p=clamp((w-(K[i][0]-dr))/dr);if(p>.5)act=i;if(p<=0)break;const a=K[i-1],b=K[i],A=F[a[1]],B=F[b[1]],e=ease(p),d=Math.hypot(A[0]-B[0],A[1]-B[1])/F.W;
   st=[A[0]+(B[0]-A[0])*e,A[1]+(B[1]-A[1])*e,Math.log(a[2])+(Math.log(b[2])-Math.log(a[2]))*e-0.3*Math.min(1,d*2.5)*Math.sin(Math.PI*e)];}
