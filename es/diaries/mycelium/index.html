@@ -144,7 +144,7 @@ void main(){
  let T0=[0,0],S0=1,time=0,last=0,ok=false,slow=0,frames=0;
  let RS=1,QL=0,FWv=1,FFv=1,FPv=3,FAv=1,benching=false;const TIERS=[[1,0,1],[.85,0,1],[.75,2,1],[.65,2,1],[.55,2,0],[.5,2,0]];let tier=0;function size(){const d=Math.min(devicePixelRatio||1,S.bg?1:1.5)*(S.bg?RS:1),w=Math.round(innerWidth*d),h=Math.round(innerHeight*d);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;gl.viewport(0,0,w,h)}return d}
  let BCc=[21/255,27/255,42/255],BCe=[8/255,10/255,16/255],colT=-1e9;function readCols(){try{const cs=parent.getComputedStyle(parent.document.body),g=n=>cs.getPropertyValue(n).trim().split(/\s+/).map(Number),c=g('--c'),e=g('--e');if(c.length===3&&e.length===3&&c.concat(e).every(isFinite)){BCc=c.map(v=>v/255);BCe=e.map(v=>v/255)}}catch(x){}}
- let lastDraw=0,prevD=0,ema=33,nd=0;function draw(){const now=performance.now();if(S.bg&&prevD&&!benching){ema=ema*.9+Math.min(now-prevD,100)*.1;if(++nd>20&&ema>44&&tier<TIERS.length-1){tier++;RS=TIERS[tier][0];QL=TIERS[tier][1];FAv=TIERS[tier][2];nd=0;ema=33}}prevD=now;lastDraw=now;const d=size();
+ window.FG=14;let lastDraw=0,prevD=0,ema=17,nd=0;function draw(){const now=performance.now();if(S.bg&&prevD&&!benching&&now-prevD<2000){ema=ema*.9+Math.min(now-prevD,100)*.1;if(++nd>20){if(FG<20){if(ema>24){FG=31;nd=0;ema=33}}else if(ema>44&&tier<TIERS.length-1){tier++;RS=TIERS[tier][0];QL=TIERS[tier][1];FAv=TIERS[tier][2];nd=0;ema=33}}}prevD=now;lastDraw=now;const d=size();
   gl.uniform1i(U('b'),0);gl.uniform1i(U('m'),1);gl.uniform1i(U('f'),2);gl.uniform1i(U('pa'),3);gl.uniform1i(U('pb'),4);gl.uniform2f(U('DV'),DV[0],DV[1]);gl.uniform3f(U('K'),DEPTH.back,DEPTH.mid,DEPTH.front);gl.uniform4f(U('X'),FXV[0],FXV[1],FXV[2],FXV[3]);gl.uniform2f(U('R'),cv.width,cv.height);gl.uniform2f(U('T'),T0[0],T0[1]);gl.uniform2f(U('WH'),F.W,F.H);gl.uniform1f(U('PD'),F.pad||0);gl.uniform1f(U('BG'),S.bg?1:0);gl.uniform1f(U('Q'),QL);gl.uniform1f(U('FW'),FWv);gl.uniform1f(U('FF'),FFv);gl.uniform1f(U('FP'),FPv);gl.uniform1f(U('FA'),FAv);if(S.bg){if(now-colT>500){colT=now;readCols()}gl.uniform3f(U('BCc'),BCc[0],BCc[1],BCc[2]);gl.uniform3f(U('BCe'),BCe[0],BCe[1],BCe[2])}gl.uniform1f(U('BA'),S.bg?.62:1);
   gl.uniform1f(U('S'),S0);gl.uniform1f(U('t'),time);gl.uniform1f(U('D'),d);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
  function go(){try{tex(imgs[0],0);tex(imgs[1],1);tex(imgs[2],2);ptex(3,600,2.6,1.);ptex(4,1120,10.,7.);draw()}catch(e){console.log('GLERR2',e);return}
@@ -162,7 +162,7 @@ void main(){
   const C=[['full (as the page starts)',1,0,1,1,3],['no light particles',1,0,1,1,3,0],['no web of light',1,0,0,1,3],['no wobble of the strands',1,0,1,0,3],['only 2 of 3 picture layers',1,0,1,1,2],['only 1 picture layer',1,0,1,1,1],['full, 3/4 resolution',.75,0,1,1,3],['full, half resolution',.5,0,1,1,3],['floor: 1 layer, nothing animated, half res',.5,2,0,0,1,0]],R=[];
   for(const c of C){say('Measuring: '+c[0]+' ...');RS=c[1];QL=c[2];FWv=c[3];FFv=c[4];FPv=c[5];FAv=c.length>6?c[6]:1;size();for(let i=0;i<4;i++){draw();gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px)}await tick();
    const ms=[];for(let i=0;i<36;i++){const a=performance.now();draw();gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);ms.push(performance.now()-a);if(i%6===5)await tick()}R.push([c[0],med(ms),Math.max(...ms)])}
-  RS=1;QL=0;FWv=1;FFv=1;FPv=3;FAv=1;tier=0;nd=0;ema=33;size();benching=false;
+  RS=1;QL=0;FWv=1;FFv=1;FPv=3;FAv=1;tier=0;nd=0;ema=17;FG=14;size();benching=false;
   const base=R[0][1],f=v=>(v<10?v.toFixed(1):Math.round(v)).toString().padStart(5);
   let t='SPEED TEST of the background (photo or screenshot this)\nscreen '+innerWidth+'x'+innerHeight+' @'+(devicePixelRatio||1)+'x   canvas '+cv.width+'x'+cv.height+'\nGPU: '+gpu+'\nempty page refresh: ~'+hz+' per second (canvas hidden: ~'+hz2+')   cores: '+(navigator.hardwareConcurrency||'?')+top+'\n\n ms per frame (median, worst)   [saves vs full]\n';
   for(const r of R)t+=f(r[1])+' ms'+f(r[2]).replace(/^/,' (')+')   '+r[0]+(r===R[0]?'':'   ['+(base-r[1]>=0?'-':'+')+Math.abs(Math.round((base-r[1])/base*100))+'%]')+'\n';
@@ -170,13 +170,13 @@ void main(){
  const running=()=>!document.body.classList.contains('paused');
  function loop(n){requestAnimationFrame(loop);if(!ok)return;
   const dt=Math.min(n-last,100);last=n;
-  if(running()&&!benching){time+=dt/1000;if(performance.now()-lastDraw>(S.bg?31:28))draw();
+  if(running()&&!benching){time+=dt/1000;if(performance.now()-lastDraw>(S.bg?FG:28))draw();
    if(!force&&!S.bg&&++frames>20&&frames<=140){slow+=dt>45?1:0;if(frames===140&&slow>70){ok=false;st.classList.remove('gl');document.body.classList.remove('gl')}}}}
 }
 function initBg(lc){ // the map as a living background: slow drift, no labels, no interaction
  window.FREE={x:F.W/2,y:F.H/2,z:1.3};lc.style.display='none';
  if(matchMedia('(prefers-reduced-motion:reduce)').matches){camAt(0);return}
- const t0=performance.now();let lc0=0;(function loop(n){requestAnimationFrame(loop);if(n-lc0<30)return;lc0=n;const t=(n-t0)/1000;
+ const t0=performance.now();let lc0=0;(function loop(n){requestAnimationFrame(loop);if(n-lc0<(window.FG||31)-1)return;lc0=n;const t=(n-t0)/1000;
   FREE.z=1.3+.18*Math.sin(t*.027);const PDg=F.pad||0,sc=Math.max(innerWidth/(F.W+PDg),innerHeight/(F.H+PDg))*FREE.z,cl=(v,c,e,h)=>{const r=Math.max(0,e-h);return c+Math.max(-r,Math.min(r,v-c))};
   FREE.x=cl(F.W/2+Math.sin(t*.045)*F.W*.2,F.W/2,(F.W+PDg)/2,innerWidth/(2*sc));FREE.y=cl(F.H/2+Math.cos(t*.033)*F.H*.16,F.H/2,(F.H+PDg)/2,innerHeight/(2*sc));camAt(0)})(t0);
 }
