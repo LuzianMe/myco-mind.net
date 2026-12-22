@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://myco-mind.net/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://myco-mind.net/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://myco-mind.net/es/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://myco-mind.net/"/>
+  </url>
+  <url>
+    <loc>https://myco-mind.net/es/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://myco-mind.net/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://myco-mind.net/es/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://myco-mind.net/"/>
+  </url>
+  <url>
+    <loc>https://myco-mind.net/diaries/2026-12-20/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://myco-mind.net/diaries/2026-12-20/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://myco-mind.net/es/diaries/2026-12-20/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://myco-mind.net/diaries/2026-12-20/"/>
+  </url>
+  <url>
+    <loc>https://myco-mind.net/es/diaries/2026-12-20/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://myco-mind.net/diaries/2026-12-20/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://myco-mind.net/es/diaries/2026-12-20/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://myco-mind.net/diaries/2026-12-20/"/>
+  </url>
+  <url>
+    <loc>https://myco-mind.net/diaries/2026-12-19/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://myco-mind.net/diaries/2026-12-19/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://myco-mind.net/es/diaries/2026-12-19/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://myco-mind.net/diaries/2026-12-19/"/>
+  </url>
+  <url>
+    <loc>https://myco-mind.net/es/diaries/2026-12-19/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://myco-mind.net/diaries/2026-12-19/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://myco-mind.net/es/diaries/2026-12-19/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://myco-mind.net/diaries/2026-12-19/"/>
+  </url>
+</urlset>

@@ -1,0 +1,7 @@
+# Open to search engines, except the voice clips of the diaries.
+User-agent: *
+Allow: /
+Disallow: /diaries/*/voice/
+Disallow: /es/diaries/*/voice/
+
+Sitemap: https://myco-mind.net/sitemap.xml
