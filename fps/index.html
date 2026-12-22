@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Refresh rate test</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#080a10;color:#cfe;font:16px/1.5 monospace;text-align:center}b{font-size:64px;display:block}pre{text-align:left;white-space:pre-wrap}</style></head>
+<body><div><p>Plain page, nothing else on it.<br>How many times per second does your browser redraw?</p><b id="n">...</b><pre id="i"></pre></div>
+<script>
+const n=document.getElementById('n'),i=document.getElementById('i');let last=performance.now(),k=0,g=[],t0=last;
+let bat='(no battery info in this browser)';try{navigator.getBattery().then(b=>{bat='battery '+Math.round(b.level*100)+'%, '+(b.charging?'plugged in':'on battery')}).catch(()=>{})}catch(e){}
+(function f(now){g.push(now-last);last=now;if(now-t0>1000){const a=g.slice(1).sort((x,y)=>x-y);const med=a[a.length>>1]||0;n.textContent=Math.round(1000/(g.slice(1).reduce((s,v)=>s+v,0)/Math.max(1,g.length-1)))+' / second';
+ i.textContent='typical frame: '+med.toFixed(0)+' ms   worst: '+Math.max(...a).toFixed(0)+' ms\n'+bat+'\nscreen '+innerWidth+'x'+innerHeight+' @'+(devicePixelRatio||1)+'x   cores '+(navigator.hardwareConcurrency||'?')+'\n'+(document.visibilityState)+'\nA normal screen shows 60 (or more).';g=[];t0=now}
+ requestAnimationFrame(f)})(last);
+</script></body></html>
