@@ -80,7 +80,7 @@ if(S.kind==='map'){
 // the strands wobble one by one and a web of light travels along them. Falls back to the still pictures.
 var GL=null;
 function initGL(cv,st,urls,F){
- let ps='';try{ps=parent.location.search}catch(e){}const q=new URLSearchParams(location.search+ps),force=q.has('glforce');
+ let ps='';try{ps=parent.location.search}catch(e){}const q=new URLSearchParams(location.search+'&'+ps.replace(/^\?/,'')),force=q.has('glforce');
  if(q.get('water')==='off'||q.get('glwater')==='off')return;
  if(!force&&matchMedia('(prefers-reduced-motion:reduce)').matches)return;
  const gl=cv.getContext('webgl2',{alpha:false,antialias:false,premultipliedAlpha:true});if(!gl)return;
@@ -145,7 +145,7 @@ void main(){
   addEventListener('resize',()=>{if(ok)draw()});
   camAt(window.__w||0);requestAnimationFrame(loop);if(q.has('perf')&&S.bg)setTimeout(bench,2500)}
  async function bench(){benching=true;const px=new Uint8Array(4),med=a=>{a=[...a].sort((x,y)=>x-y);return a[a.length>>1]},tick=()=>new Promise(r=>setTimeout(r,0));
-  const out=document.createElement('pre');out.style.cssText='position:fixed;left:8px;top:8px;z-index:99;margin:0;padding:10px 12px;background:rgba(0,0,0,.82);color:#cfe;font:13px/1.35 monospace;border:1px solid #3a6;border-radius:6px;max-width:96vw;white-space:pre-wrap;pointer-events:none';document.body.appendChild(out);
+  const out=document.createElement('pre');out.style.cssText='position:fixed;left:8px;top:8px;z-index:2147483647;margin:0;padding:10px 12px;background:rgba(0,0,0,.82);color:#cfe;font:13px/1.35 monospace;border:1px solid #3a6;border-radius:6px;max-width:96vw;white-space:pre-wrap;pointer-events:none';(()=>{try{return parent.document.body}catch(e){return document.body}})().appendChild(out);
   const say=t=>{out.textContent=t};const dbg=gl.getExtension('WEBGL_debug_renderer_info'),gpu=dbg?gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL):'(hidden)';
   say('Measuring the empty page speed...');const gaps=[];let pr=performance.now();await new Promise(r=>{let k=0;(function f(n){gaps.push(n-pr);pr=n;if(++k<60)requestAnimationFrame(f);else r()})(performance.now())});
   const hz=Math.round(1000/med(gaps.slice(5)));
