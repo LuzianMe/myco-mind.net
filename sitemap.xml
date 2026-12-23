@@ -40,4 +40,28 @@
     <xhtml:link rel="alternate" hreflang="es" href="https://myco-mind.net/es/diaries/2026-12-19/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://myco-mind.net/diaries/2026-12-19/"/>
   </url>
+  <url>
+    <loc>https://myco-mind.net/transmissions/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://myco-mind.net/transmissions/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://myco-mind.net/es/transmissions/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://myco-mind.net/transmissions/"/>
+  </url>
+  <url>
+    <loc>https://myco-mind.net/es/transmissions/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://myco-mind.net/transmissions/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://myco-mind.net/es/transmissions/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://myco-mind.net/transmissions/"/>
+  </url>
+  <url>
+    <loc>https://myco-mind.net/dictionary/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://myco-mind.net/dictionary/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://myco-mind.net/es/dictionary/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://myco-mind.net/dictionary/"/>
+  </url>
+  <url>
+    <loc>https://myco-mind.net/es/dictionary/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://myco-mind.net/dictionary/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://myco-mind.net/es/dictionary/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://myco-mind.net/dictionary/"/>
+  </url>
 </urlset>
