@@ -76,4 +76,16 @@
     <xhtml:link rel="alternate" hreflang="es" href="https://myco-mind.net/es/oracle/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://myco-mind.net/oracle/"/>
   </url>
+  <url>
+    <loc>https://myco-mind.net/voice/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://myco-mind.net/voice/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://myco-mind.net/es/voice/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://myco-mind.net/voice/"/>
+  </url>
+  <url>
+    <loc>https://myco-mind.net/es/voice/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://myco-mind.net/voice/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://myco-mind.net/es/voice/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://myco-mind.net/voice/"/>
+  </url>
 </urlset>
