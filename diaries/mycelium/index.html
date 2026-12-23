@@ -89,7 +89,7 @@ function initGL(cv,st,urls,F){
  gl.attachShader(pr,sh(gl.VERTEX_SHADER,'#version 300 es\nin vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'));
  gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,`#version 300 es
 precision highp float;
-uniform sampler2D b,m,f,pa,pb;uniform vec2 R,T,WH,DV;uniform float PD,BG,Q,FW,FF,FP,FA,BA;uniform vec3 BCc,BCe;uniform vec3 K;uniform vec4 X;uniform float S,t,D;out vec4 o;
+uniform sampler2D b,m,f,pa,pb;uniform vec2 R,T,WH,DV;uniform float PD,BG,Q,FW,FF,FP,FA,BA,GD;uniform vec3 BCc,BCe;uniform vec3 K;uniform vec4 X;uniform float S,t,D;out vec4 o;
 vec2 flow(vec2 p,float k){
  float a=sin(p.y*.11+t*1.3+sin(p.x*.07+t*.6)*2.2)+.6*sin(p.y*.27-t*1.9+p.x*.05);
  float c=sin(p.x*.12-t*1.1+sin(p.y*.06-t*.5)*2.2)+.6*sin(p.x*.23+t*1.7-p.y*.04);
@@ -119,13 +119,13 @@ void main(){
  float beat=.55+.45*sin(t*.9+sin(w.x*.004)*3.+w.y*.003);
  float wv=FW>.5?web(w,t)*beat:0.;
  float lum=max(c.r,max(c.g,c.b));
- c+=c*vec3(1.1,1.7,1.0)*wv*1.35*smoothstep(.05,.55,lum);
- c+=Bk.rgb*vec3(.5,.9,.6)*pow(.5+.5*sin(t*.7-(w.x*.6+w.y*.8)*.006),3.)*.35;
- if(FA>.5)c+=vec3(.75,1.,.8)*(pt(pa,css,.3,600.,1.)*.5+pt(pb,css,.55,1120.,7.)*.22);
+ c+=c*mix(vec3(1.1,1.7,1.0),vec3(1.9,1.4,.3),GD)*wv*1.35*smoothstep(.05,.55,lum);
+ c+=Bk.rgb*mix(vec3(.5,.9,.6),vec3(.95,.66,.14),GD)*pow(.5+.5*sin(t*.7-(w.x*.6+w.y*.8)*.006),3.)*.35;
+ if(FA>.5)c+=mix(vec3(.75,1.,.8),vec3(1.,.82,.4),GD)*(pt(pa,css,.3,600.,1.)*.5+pt(pb,css,.55,1120.,7.)*.22);
  if(BG>.5){float hx=R.x*.5/D;float dd=length(css-vec2(hx,0.))/(.7*length(vec2(hx,R.y/D)));c=mix(mix(BCc,BCe,smoothstep(0.,1.,dd)),c,BA);}
  o=vec4(c,1.);}`));
  gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw gl.getProgramInfoLog(pr)}catch(e){console.log('GLERR',e);return}
- gl.useProgram(pr);
+ let GDt=0,GDc=0,GDl=performance.now();const GDr=()=>{try{GDt=localStorage.getItem('mm-gold')==='1'?1:0}catch(e){}};GDr();addEventListener('storage',GDr);gl.useProgram(pr);
  const vb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
  const al=gl.getAttribLocation(pr,'a');gl.enableVertexAttribArray(al);gl.vertexAttribPointer(al,2,gl.FLOAT,false,0,0);
  const U=n=>gl.getUniformLocation(pr,n);
@@ -149,7 +149,7 @@ void main(){
   else if(nd>20&&ema>lim&&(FG<20||tier<TIERS.length-1)){if(FG<20)FG=31;else setQ(tier+1,FG);nd=0;ema=e0();nextProbe=now+backoff}
   else if(now>nextProbe&&FG>=20){sv=[tier,FG];if(tier>0)setQ(tier-1,FG);else setQ(0,14);probing=true;nd=0;ema=e0()}}prevD=now;lastDraw=now;drawCount++;const d=size();
   gl.uniform1i(U('b'),0);gl.uniform1i(U('m'),1);gl.uniform1i(U('f'),2);gl.uniform1i(U('pa'),3);gl.uniform1i(U('pb'),4);gl.uniform2f(U('DV'),DV[0],DV[1]);gl.uniform3f(U('K'),DEPTH.back,DEPTH.mid,DEPTH.front);gl.uniform4f(U('X'),FXV[0],FXV[1],FXV[2],FXV[3]);gl.uniform2f(U('R'),cv.width,cv.height);gl.uniform2f(U('T'),T0[0],T0[1]);gl.uniform2f(U('WH'),F.W,F.H);gl.uniform1f(U('PD'),F.pad||0);gl.uniform1f(U('BG'),S.bg?1:0);gl.uniform1f(U('Q'),QL);gl.uniform1f(U('FW'),FWv);gl.uniform1f(U('FF'),FFv);gl.uniform1f(U('FP'),FPv);gl.uniform1f(U('FA'),FAv);if(S.bg){if(now-colT>500){colT=now;readCols()}gl.uniform3f(U('BCc'),BCc[0],BCc[1],BCc[2]);gl.uniform3f(U('BCe'),BCe[0],BCe[1],BCe[2])}gl.uniform1f(U('BA'),S.bg?.62:1);
-  gl.uniform1f(U('S'),S0);gl.uniform1f(U('t'),time);gl.uniform1f(U('D'),d);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
+  gl.uniform1f(U('S'),S0);GDc+=(GDt-GDc)*Math.min(1,(performance.now()-GDl)*.0016);GDl=performance.now();gl.uniform1f(U('GD'),GDc);gl.uniform1f(U('t'),time);gl.uniform1f(U('D'),d);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
  function go(){try{tex(imgs[0],0);tex(imgs[1],1);tex(imgs[2],2);ptex(3,600,2.6,1.);ptex(4,1120,10.,7.);draw()}catch(e){console.log('GLERR2',e);return}
   ok=true;st.classList.add('gl');document.body.classList.add('gl');
   GL={set(t,s){T0=t;S0=s;if(ok&&!S.bg)draw()},draw};
