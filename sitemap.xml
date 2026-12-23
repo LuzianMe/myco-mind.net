@@ -64,4 +64,16 @@
     <xhtml:link rel="alternate" hreflang="es" href="https://myco-mind.net/es/dictionary/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://myco-mind.net/dictionary/"/>
   </url>
+  <url>
+    <loc>https://myco-mind.net/oracle/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://myco-mind.net/oracle/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://myco-mind.net/es/oracle/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://myco-mind.net/oracle/"/>
+  </url>
+  <url>
+    <loc>https://myco-mind.net/es/oracle/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://myco-mind.net/oracle/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://myco-mind.net/es/oracle/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://myco-mind.net/oracle/"/>
+  </url>
 </urlset>
