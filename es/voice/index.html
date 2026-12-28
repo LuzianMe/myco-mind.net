@@ -44,6 +44,9 @@ main.pg{gap:12px}.vh{display:flex;flex-direction:column;align-items:center;gap:6
  main.pg{max-width:960px;display:grid;grid-template-columns:1.25fr 1fr;gap:16px;align-items:start}
  .vh .tx2{max-height:calc(100dvh - 270px);min-height:80px}.side{max-height:calc(100dvh - 150px);overflow:auto}}
 html[data-gold] .rb{border-color:#f0a30a;background:radial-gradient(circle,#ffe9ad,#f0a30a 60%,rgb(240 163 10/.35));box-shadow:0 0 28px rgb(240 163 10/.55)}
+.now{display:contents}#nh{display:none}
+@media (orientation:landscape){.now{display:flex;flex-direction:column;gap:10px;min-width:0}#nh{display:block;margin:0!important}.vh .hd small{display:none}.vh .tx2{max-height:calc(100dvh - 305px)}}
+@media (orientation:landscape) and (min-height:601px){header.pg{margin:36px auto 28px}.vh .tx2{max-height:calc(100dvh - 357px)}.side{max-height:calc(100dvh - 202px)}}
 </style></head><body>
 <nav class="top"><a href="https://luzian.net/es/">‹ luzian.net</a><span><button id="lang">EN</button><button id="theme">Fire</button></span></nav>
 <nav class="menu" aria-label="Menu"><a href="/es/" data-en="Diaries" data-es="Diarios">Diarios</a><a href="/es/transmissions/" data-en="Transmissions" data-es="Transmisiones">Transmisiones</a><a href="/es/dictionary/" data-en="Dictionary" data-es="Diccionario">Diccionario</a><a href="/es/oracle/" data-en="Oracle" data-es="Oráculo">Oráculo</a><a href="/es/voice/" aria-current="page" data-en="Voice hour" data-es="Hora de voz">Hora de voz</a></nav>
@@ -75,5 +78,6 @@ au.addEventListener('play',()=>pb.classList.add('on'));au.addEventListener('paus
 const side=document.createElement('div');side.className='side';const lh=document.getElementById('lh'),ls=document.getElementById('ls');lh.before(side);side.append(lh,ls);
 const vh=document.querySelector('.vh');
 const hd=document.createElement('div');hd.className='hd';const t=document.createElement('div');t.append(vh.querySelector('small'),document.getElementById('tt'));hd.append(pb,t);vh.prepend(hd);
+const now=document.createElement('div'),nh=lh.cloneNode();now.className='now';nh.id='nh';nh.textContent=es?'Hoy':'Today';vh.before(now);now.append(nh,vh);
 const fade=()=>tx.classList.toggle('end',tx.scrollTop+tx.clientHeight>=tx.scrollHeight-4);tx.onscroll=fade;addEventListener('resize',fade);setTimeout(fade,300);
 </script><script src="/assets/mm.js" defer></script></body></html>
