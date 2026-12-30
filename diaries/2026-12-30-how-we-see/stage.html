@@ -153,10 +153,11 @@ void main(){vec3 p=a.xyz,n=c.xyz,I=b.rgb;float S=a.w*Z,s=b.w,w=c.w,hole=0.;q=C[g
  if(O.x!=0.||O.w!=0.){float gc=cos(O.x),gs=sin(O.x);vec2 z0=vec2(2.3,9.6);p.xz-=z0;p.xz=vec2(gc*p.x+gs*p.z,gc*p.z-gs*p.x)+z0;n.xz=vec2(gc*n.x+gs*n.z,gc*n.z-gs*n.x);p+=O.yzw;}
  n=normalize(n);vec3 X=normalize(cross(vec3(.02,1.,.05),n)),W=cross(n,X);if(K==3){X=vec3(1,0,0);W=vec3(0,1,0);S*=9.*smoothstep(4.,9.,Y);hole=2.;}
  if(hole==1.){float g=s*40.;X=cos(g)*X+sin(g)*W;W=cross(n,X);}
+ float suelta=hole==1.?1.:0.;${forma===FORMA.arbol?"if(hole==0.){hole=1.;suelta=0.;if(dot(n,normalize(vec3(M.x*1.5,1.9,0.)-p))<0.)S=0.;}":""}
  vec3 l=normalize(vec3(-.55,.62,-.56)),vw=normalize(vec3(M.x*1.5,1.9,0.)-p);float nl=dot(n,l),fr=1.-abs(dot(n,vw));if(dot(n,vw)<0.)nl=-nl*.6;
- I*=K==3?(c.w>.9?.30:c.w<0.?.45:c.w>.42?.75:1.15):.20+.95*max(0.,nl)+.45*fr*fr;ink=vec4(I,hole);
+ I*=K==3?(c.w>.9?.30:c.w<0.?.45:c.w>.42?.75:1.15):mix(.20,.32,suelta)+.95*max(0.,nl)+.45*fr*fr;if(K==0&&w>=0.&&suelta==1.)I*=max(1.,.34/max(.02,max(I.r,max(I.g,I.b))));ink=vec4(I,hole);
  
- float quieto=hole==1.?0.:1.,ph=T*.25*quieto+s*37.,t=floor(ph),pf=fract(ph);vive=quieto>0.?smoothstep(0.,.14,pf)*smoothstep(1.,.86,pf):1.;ch=floor(texelFetch(L,ivec2(int(mod(s*4096.+t,64.)),int(s*16.)),0).r*255.+.5);if(h(vec2(t,s*999.))>.9||ch==42.)ch=floor(h(vec2(s*77.,t))*36.);
+ float quieto=suelta==1.?0.:1.,ph=T*.25*quieto+s*37.,t=floor(ph),pf=fract(ph);vive=quieto>0.?smoothstep(0.,.14,pf)*smoothstep(1.,.86,pf):1.;ch=floor(texelFetch(L,ivec2(int(mod(s*4096.+t,64.)),int(s*16.)),0).r*255.+.5);if(h(vec2(t,s*999.))>.9||ch==42.)ch=floor(h(vec2(s*77.,t))*36.);
  p+=X*(q.x-.5)*S*.86+W*(q.y-.5)*S*1.12;gl_Position=mira(p,0.,far);if(P>.5&&hole==1.)S=0.;if(P>.5){float z=far+.07;gl_Position.z=(z*1.003-.3)/z*far;}if(S<.002||far<.45)gl_Position=vec4(9,9,9,1);}`,FS=`#version 300 es
 precision highp float;precision highp int;precision highp sampler2D;in vec2 q;flat in vec4 ink;flat in float ch,vive;in float far;uniform float T,D,G,P;out vec4 o;${VOCES.GL}
 void main(){if(P>.5){o=vec4(0.);return;}float fog=exp(-max(0.,far-8.)*.07)*(1.-.6*D)*G;if(ink.a>1.5){float r=length(q-.5)*2.;o=vec4(ink.rgb*pow(max(0.,1.-r),2.)*.050*fog,0.);return;}
