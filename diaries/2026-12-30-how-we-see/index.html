@@ -34,5 +34,5 @@ let L='en',T=localStorage.getItem('luzian-theme')==='fire'?'fire':'water';
 function paint(){document.documentElement.dataset.theme=T;document.getElementById('theme').textContent=T==='fire'?(L==='es'?'Agua':'Water'):(L==='es'?'Fuego':'Fire')}
 document.getElementById('lang').onclick=()=>{location.href='/es/diaries/2026-12-30-how-we-see/'+location.search};
 document.getElementById('theme').onclick=()=>{T=T==='fire'?'water':'fire';try{localStorage.setItem('luzian-theme',T)}catch(e){}paint()};paint();
-
+addEventListener('storage',e=>{if(e.key==='luzian-theme'){T=e.newValue==='fire'?'fire':'water';paint()}})
 </script><script src="/assets/mm.js" defer></script></body></html>
